@@ -32,7 +32,7 @@ class OneTimeCodeAuthenticator extends MemberAuthenticator
         if ($oneTimeCode === '') {
             if ($result) {
                 $result->addError(
-                    _t(__CLASS__ . '.INVALID_CODE_OR_EMAILS', 'Please check that your one-time code is correct.')
+                    _t(self::class . '.INVALID_CODE_OR_EMAILS', 'Please check that your one-time code is correct.')
                 );
             }
             return null;
@@ -43,7 +43,7 @@ class OneTimeCodeAuthenticator extends MemberAuthenticator
         if (! is_string($email) || '' === trim($email)) {
             if ($result) {
                 $result->addError(
-                    _t(__CLASS__ . '.INVALID_CODE_OR_EMAILS', 'Please check that your one-time code is correct.')
+                    _t(self::class . '.INVALID_CODE_OR_EMAILS', 'Please check that your one-time code is correct.')
                 );
             }
             return null;
@@ -68,7 +68,7 @@ class OneTimeCodeAuthenticator extends MemberAuthenticator
                 if ($result) {
                     $result->addError(
                         _t(
-                            __CLASS__ . '.CMS_USERS_CANNOT_LOGIN',
+                            self::class . '.CMS_USERS_CANNOT_LOGIN',
                             'CMS Users can not use the One Time Code authentication.'
                         )
                     );
@@ -97,14 +97,13 @@ class OneTimeCodeAuthenticator extends MemberAuthenticator
                     // Extensions can use this, e.g. to link guest orders placed with this email address.
                     $member->extend('onAfterOneTimeCodeLogin');
                     return $member;
-                } else {
-                    $result->addError(
-                        _t(
-                            __CLASS__ . '.CMS_USERS_CANNOT_LOGIN',
-                            'CMS Users can not use the One Time Code authentication.'
-                        )
-                    );
                 }
+                $result->addError(
+                    _t(
+                        self::class . '.CMS_USERS_CANNOT_LOGIN',
+                        'CMS Users can not use the One Time Code authentication.'
+                    )
+                );
             }
             $identityStore->logOut($request);
             $member->registerFailedLogin();
@@ -112,7 +111,7 @@ class OneTimeCodeAuthenticator extends MemberAuthenticator
         }
         if ($result) {
             $result->addError(
-                _t(__CLASS__ . '.INVALID_CODE_OR_EMAILS', 'Please check that your one-time code is correct.')
+                _t(self::class . '.INVALID_CODE_OR_EMAILS', 'Please check that your one-time code is correct.')
             );
         }
 

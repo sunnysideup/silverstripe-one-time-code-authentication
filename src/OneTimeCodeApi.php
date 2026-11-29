@@ -182,7 +182,7 @@ class OneTimeCodeApi
 
     public function SendOneTimeCodeInner(?Member $member = null): void
     {
-        if ($member && $member->isInDB()) {
+        if ($member instanceof Member && $member->isInDB()) {
             $subject = $this->config()->get('subject');
 
             if ($this->config()->get('send_with_sms')) {

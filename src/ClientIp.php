@@ -107,7 +107,7 @@ class ClientIp
         return array_values(array_filter(array_merge(
             (array) static::config()->get('cloudflare_ranges'),
             (array) static::config()->get('additional_trusted_proxy_ranges')
-        ), 'is_string'));
+        ), is_string(...)));
     }
 
     /**

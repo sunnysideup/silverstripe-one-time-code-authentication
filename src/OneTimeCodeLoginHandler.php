@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sunnysideup\OneTimeCode;
 
+use SilverStripe\Core\Validation\ValidationResult;
 use SilverStripe\Control\Director;
 use SilverStripe\Control\HTTPRequest;
 use SilverStripe\Control\HTTPResponse;
@@ -11,7 +12,6 @@ use SilverStripe\Core\Config\Configurable;
 use SilverStripe\Core\Injector\Injector;
 use SilverStripe\MFA\Authenticator\LoginHandler;
 use SilverStripe\ORM\DB;
-use SilverStripe\ORM\ValidationResult;
 use SilverStripe\Security\Member;
 use SilverStripe\Security\MemberAuthenticator\LogoutHandler;
 use SilverStripe\Security\Security;
@@ -35,7 +35,7 @@ class OneTimeCodeLoginHandler extends LoginHandler
     {
         return OneTimeCodeLoginForm::create(
             $this,
-            get_class($this->authenticator),
+            $this->authenticator::class,
             'LoginForm'
         );
     }
@@ -85,7 +85,7 @@ class OneTimeCodeLoginHandler extends LoginHandler
 
         /** @var OneTimeCodeAuthenticator $authenticator */
         $authenticator = Injector::inst()->create(OneTimeCodeAuthenticator::class);
-        /** @var ValidationResult|null $result */
+        /** @var \SilverStripe\Core\Validation\ValidationResult|null $result */
         $result = ValidationResult::create();
         $member = $authenticator->authenticate($data, $request, $result);
         if ($member && $member instanceof Member) {
@@ -133,7 +133,7 @@ class OneTimeCodeLoginHandler extends LoginHandler
     protected function invalidCodeMessage(): string
     {
         return _t(
-            __CLASS__ . '.INVALID_CODE_MESSAGE',
+            self::class . '.INVALID_CODE_MESSAGE',
             'Sorry, that code is not correct or it has expired. Please check the code in your email and try again, or ask for a new code.'
         );
     }
@@ -147,9 +147,10 @@ class OneTimeCodeLoginHandler extends LoginHandler
         $session = $request->getSession();
         $session->clear('OneTimeCodeSent');
         $session->clear('OneTimeCodeEmail');
+
         $form->sessionMessage(
             _t(
-                __CLASS__ . '.RESTART_MESSAGE',
+                self::class . '.RESTART_MESSAGE',
                 'Please enter your email address (this can be a different one) to get a new code. If you asked for a code less than a minute ago, the first code is still valid: please use that one, or wait a minute before asking for another one.'
             ),
             ValidationResult::TYPE_GOOD
@@ -191,14 +192,14 @@ class OneTimeCodeLoginHandler extends LoginHandler
             // Too many requests from this visitor (IP address). This does not depend on the email address,
             // so it is safe to say so.
             $form->sessionMessage(
-                _t(__CLASS__ . '.TOO_MANY_REQUESTS', 'Too many requests. Please wait a few minutes and try again.'),
+                _t(self::class . '.TOO_MANY_REQUESTS', 'Too many requests. Please wait a few minutes and try again.'),
                 ValidationResult::TYPE_ERROR
             );
             return $form->getRequestHandler()->redirectBackToForm();
         }
 
         $form->sessionMessage(
-            _t(__CLASS__ . '.ENTER_CODE_MESSAGE', 'If an account matches that email address, a one-time code has been sent. Please enter it below.'),
+            _t(self::class . '.ENTER_CODE_MESSAGE', 'If an account matches that email address, a one-time code has been sent. Please enter it below.'),
             ValidationResult::TYPE_GOOD
         );
         return $form->getRequestHandler()->redirectBackToForm();

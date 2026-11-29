@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sunnysideup\OneTimeCode;
 
+use SilverStripe\Security\Member;
 use SilverStripe\Core\Convert;
 use SilverStripe\Forms\FieldGroup;
 use SilverStripe\Forms\FieldList;
@@ -51,7 +52,7 @@ class OneTimeCodeLoginForm extends LoginForm
         if ($this->codeSent()) {
             $fields = [];
 
-            $codeLength = (int) \SilverStripe\Security\Member::config()->get('one_time_code_length') ?: 9;
+            $codeLength = (int) Member::config()->get('one_time_code_length') ?: 9;
             for ($i = 1; $i <= $codeLength; $i++) {
                 $field = TextField::create('OneTimeCode' . $i, '')
                     ->addExtraClass('one-time-code')
@@ -75,12 +76,12 @@ class OneTimeCodeLoginForm extends LoginForm
                     // NB: we do not say that a code has been sent: this page looks the same for every email address
                     // (so that it can not be used to find out which email addresses have an account).
                     _t(
-                        __CLASS__ . '.CODE_FOR_EMAIL',
+                        self::class . '.CODE_FOR_EMAIL',
                         'If {email} has an account, we have emailed it a code.',
                         ['email' => '<strong>' . Convert::raw2xml($this->enteredEmail()) . '</strong>']
                     ) . ' ' .
                     _t(
-                        __CLASS__ . '.CODE_HELP',
+                        self::class . '.CODE_HELP',
                         'Type the code below. The code can only be used once and it expires after a few minutes.'
                     ) . '<br />' .
                     // _t(
@@ -184,26 +185,25 @@ class OneTimeCodeLoginForm extends LoginForm
                     '
                 ),
             ]);
-        } else {
-            if (OneTimeCodeLoginHandler::config()->get('send_with_sms')) {
-                $description = _t(__CLASS__ . '.SMS_DESCRIPTION', 'A one-time login code will be sent to the phone number associated with this account.');
-            } else {
-                $description = _t(__CLASS__ . '.EMAIL_DESCRIPTION', 'A one-time login code will be sent to this email address.');
-            }
-            // if (OneTimeCodeAuthenticator::config()->get('can_login_to_cms') === false) {
-            //     $description .= '<br>' . _t(__CLASS__ . '.CMS_USERS_CANNOT_LOGIN', 'CMS users cannot log in using one-time codes.');
-            // }
-            return FieldList::create([
-                TextField::create(
-                    'Email',
-                    _t(__CLASS__ . '.EMAIL_LABEL', 'Please enter your email address')
-                )
-                    ->setAttribute('aria-describedby', 'description')
-                    ->setAttribute('autocomplete', 'email')
-                    ->setAttribute('required', 'required')
-                    ->setDescription($description),
-            ]);
         }
+        if (OneTimeCodeLoginHandler::config()->get('send_with_sms')) {
+            $description = _t(self::class . '.SMS_DESCRIPTION', 'A one-time login code will be sent to the phone number associated with this account.');
+        } else {
+            $description = _t(self::class . '.EMAIL_DESCRIPTION', 'A one-time login code will be sent to this email address.');
+        }
+        // if (OneTimeCodeAuthenticator::config()->get('can_login_to_cms') === false) {
+        //     $description .= '<br>' . _t(__CLASS__ . '.CMS_USERS_CANNOT_LOGIN', 'CMS users cannot log in using one-time codes.');
+        // }
+        return FieldList::create([
+            TextField::create(
+                'Email',
+                _t(self::class . '.EMAIL_LABEL', 'Please enter your email address')
+            )
+                ->setAttribute('aria-describedby', 'description')
+                ->setAttribute('autocomplete', 'email')
+                ->setAttribute('required', 'required')
+                ->setDescription($description),
+        ]);
     }
 
     protected function getFormActions(): FieldList
@@ -215,16 +215,15 @@ class OneTimeCodeLoginForm extends LoginForm
                 FormAction::create('doOneTimeCodeLogin', 'Log In'),
                 FormAction::create(
                     'doRestartOneTimeCode',
-                    _t(__CLASS__ . '.ASK_FOR_NEW_CODE', 'Send a new code or use a different email')
+                    _t(self::class . '.ASK_FOR_NEW_CODE', 'Send a new code or use a different email')
                 )
                     ->addExtraClass('btn-link one-time-code-restart')
                     ->setValidationExempt(true)
             );
-        } else {
-            return FieldList::create(
-                FormAction::create('doSendOneTimeCode', 'Send Code')
-            );
         }
+        return FieldList::create(
+            FormAction::create('doSendOneTimeCode', 'Send Code')
+        );
     }
 
     /**
