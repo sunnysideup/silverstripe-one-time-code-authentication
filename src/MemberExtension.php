@@ -31,7 +31,7 @@ class MemberExtension extends Extension
      */
     protected ?string $plainOneTimeCode = null;
 
-    public function afterMemberLoggedIn(): void
+    public function onAfterMemberLoggedIn(): void
     {
         // reset failed attempts on successful login
         $owner = $this->getOwner();

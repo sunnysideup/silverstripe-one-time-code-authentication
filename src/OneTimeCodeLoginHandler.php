@@ -87,7 +87,7 @@ class OneTimeCodeLoginHandler extends LoginHandler
 
         /** @var OneTimeCodeAuthenticator $authenticator */
         $authenticator = Injector::inst()->create(OneTimeCodeAuthenticator::class);
-        /** @var \SilverStripe\Core\Validation\ValidationResult|null $result */
+        /** @var ValidationResult|null $result */
         $result = ValidationResult::create();
         $member = $authenticator->authenticate($data, $request, $result);
         if ($member && $member instanceof Member) {
