@@ -14,6 +14,7 @@
   ],
   "license": "BSD-3-Clause",
   "require": {
+    "php": "^8.4",
     "silverstripe/framework": "^6.3.10",
     "silverstripe/admin": "^3.0"
   },
